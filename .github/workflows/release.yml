@@ -6,6 +6,8 @@ on:
     branches:
       - master
       - dev_new
+    tags:
+      - "v*"
     paths:
       - "**/*.go"
       - "go.mod"
@@ -115,17 +117,18 @@ jobs:
         run: |
           go mod download
       - name: Get release version
-        if: ${{ github.event_name == 'release' }}
+        if: ${{ github.event_name == 'release' || startsWith(github.ref, 'refs/tags/') }}
         run: |
           echo "version=$(echo $GITHUB_REF | cut -d / -f 3)" >> $GITHUB_ENV
       - name: Get other version
-        if: ${{ github.event_name != 'release' }}
+        if: ${{ github.event_name != 'release' && !startsWith(github.ref, 'refs/tags/') }}
         run: |
           echo "version=${{ github.sha }}" >> $GITHUB_ENV
       - name: Build V2bX
         run: |
           echo "version: $version"
           mkdir -p build_assets
+          # 单二进制包含 xray + sing + hysteria2 全部核心
           GOEXPERIMENT=jsonv2 go build -v -o build_assets/V2bX -tags "sing xray hysteria2 with_quic with_grpc with_utls with_wireguard with_acme with_gvisor" -trimpath -ldflags "-X 'github.com/InazumaV/V2bX/cmd.version=$version' -s -w -buildid="
 
       - name: Build Mips softfloat V2bX
@@ -174,10 +177,25 @@ jobs:
           path: |
             ./V2bX-${{ steps.get_filename.outputs.ASSET_NAME }}/*
       - name: Upload binaries to release
-        uses: svenstaro/upload-release-action@v2
-        if: github.event_name == 'release'
+        uses: softprops/action-gh-release@v2
+        if: startsWith(github.ref, 'refs/tags/v')
         with:
-          repo_token: ${{ secrets.GITHUB_TOKEN }}
-          file: ./V2bX-${{ steps.get_filename.outputs.ASSET_NAME }}.zip*
-          tag: ${{ github.ref }}
-          file_glob: true
+          tag_name: ${{ github.ref_name }}
+          name: V2bX ${{ github.ref_name }}
+          draft: false
+          prerelease: false
+          generate_release_notes: true
+          files: |
+            ./V2bX-${{ steps.get_filename.outputs.ASSET_NAME }}.zip
+            ./V2bX-${{ steps.get_filename.outputs.ASSET_NAME }}.zip.dgst
+          body: |
+            ## 多核心 Release
+            本版本二进制默认包含：
+            - **xray**（vmess/vless/trojan/shadowsocks/socks）
+            - **sing**（vmess/vless/trojan/ss/hysteria/hysteria2/tuic/anytls）
+            - **hysteria2**（独立核心）
+
+            ### 一键安装
+            ```bash
+            bash <(curl -fsSL https://raw.githubusercontent.com/pyxwzs/V2bX/dev_new/script/install.sh)
+            ```
