@@ -23,9 +23,17 @@ on:
   release:
     types: [published]
 
+# 允许用 GITHUB_TOKEN 创建 Release / 上传附件
+permissions:
+  contents: write
+  actions: read
+
 jobs:
 
   build:
+    permissions:
+      contents: write
+      actions: read
     strategy:
       matrix:
         # 节点服务端常用架构即可；安装脚本只拉取 linux zip
@@ -113,12 +121,15 @@ jobs:
       - name: Upload binaries to release
         uses: softprops/action-gh-release@v2
         if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           tag_name: ${{ github.ref_name }}
           name: V2bX ${{ github.ref_name }}
           draft: false
           prerelease: false
-          generate_release_notes: true
+          generate_release_notes: false
+          fail_on_unmatched_files: true
           files: |
             ./V2bX-${{ steps.get_filename.outputs.ASSET_NAME }}.zip
             ./V2bX-${{ steps.get_filename.outputs.ASSET_NAME }}.zip.dgst
