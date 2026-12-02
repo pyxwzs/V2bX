@@ -1,0 +1,32 @@
+{
+  "Log": {
+    "Level": "info",
+    "Output": ""
+  },
+  "Cores": [
+    {
+      "Type": "xray",
+      "Name": "xray",
+      "Log": {
+        "Level": "warning"
+      },
+      "OutboundConfigPath": "/etc/V2bX/custom_outbound.json",
+      "RouteConfigPath": "/etc/V2bX/route.json"
+    }
+  ],
+  "Nodes": [
+    {
+      "Core": "xray",
+      "ApiHost": "http://127.0.0.1",
+      "ApiKey": "your-api-key",
+      "NodeID": 1,
+      "NodeType": "socks",
+      "Timeout": 30,
+      "ListenIP": "0.0.0.0",
+      "DeviceOnlineMinTraffic": 200,
+      "CertConfig": {
+        "CertMode": "none"
+      }
+    }
+  ]
+}

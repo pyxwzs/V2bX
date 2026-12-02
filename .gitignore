@@ -16,3 +16,6 @@ output/*
 .idea/*
 newV2bX.sh
 quic_singbox.sh
+.ref-V2bx-s5/
+.ref-V2bx-s5.git/
+local_test/

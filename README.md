@@ -11,7 +11,8 @@ A V2board node server based on multi core, modified from XrayR.
 ## 特点
 
 * 永久开源且免费。
-* 支持Vmess/Vless, Trojan， Shadowsocks, Hysteria1/2多种协议。
+* 支持 Vmess/Vless、Trojan、Shadowsocks、Hysteria1/2、Tuic、AnyTLS、Socks5 多种协议。
+* 单二进制默认包含 xray / sing / hysteria2 多核心（Release 构建 tags）。
 * 支持Vless和XTLS等新特性。
 * 支持单实例对接多节点，无需重复启动。
 * 支持限制在线IP。
@@ -44,11 +45,16 @@ A V2board node server based on multi core, modified from XrayR.
 
 ## 软件安装
 
-### 一键安装
+### 一键安装（本仓库）
 
+```bash
+bash <(curl -fsSL https://raw.githubusercontent.com/pyxwzs/V2bX/dev_new/script/install.sh)
 ```
-wget -N https://raw.githubusercontent.com/wyx2685/V2bX-script/master/install.sh && bash install.sh
-```
+
+> 安装脚本会从 [GitHub Releases](https://github.com/pyxwzs/V2bX/releases) 下载对应架构的 `V2bX-linux-*.zip`。  
+> 请先推送代码并创建 Release（触发 CI 上传二进制）后再执行安装。
+
+管理命令安装后可用：`V2bX start|stop|restart|status|log|generate|update|uninstall`
 
 ### 手动安装
 

@@ -29,14 +29,33 @@ func (c *Xray) GetUserManager(tag string) (proxy.UserManager, error) {
 	return userManager, nil
 }
 
-func (c *Xray) DelUsers(users []panel.UserInfo, tag string, _ *panel.NodeInfo) error {
+func (c *Xray) DelUsers(users []panel.UserInfo, tag string, info *panel.NodeInfo) error {
+	c.users.mapLock.Lock()
+	defer c.users.mapLock.Unlock()
+	if info != nil && info.Type == "socks" {
+		if err := c.delSocksUsers(tag, users); err != nil {
+			return err
+		}
+		for i := range users {
+			user := format.UserTag(tag, users[i].Uuid)
+			delete(c.users.uidMap, user)
+			if v, ok := c.dispatcher.Counter.Load(tag); ok {
+				tc := v.(*counter.TrafficCounter)
+				tc.Delete(user)
+			}
+			if v, ok := c.dispatcher.LinkManagers.Load(user); ok {
+				lm := v.(*dispatcher.LinkManager)
+				lm.CloseAll()
+				c.dispatcher.LinkManagers.Delete(user)
+			}
+		}
+		return nil
+	}
 	userManager, err := c.GetUserManager(tag)
 	if err != nil {
 		return fmt.Errorf("get user manager error: %s", err)
 	}
 	var user string
-	c.users.mapLock.Lock()
-	defer c.users.mapLock.Unlock()
 	for i := range users {
 		user = format.UserTag(tag, users[i].Uuid)
 		err = userManager.RemoveUser(context.Background(), user)
@@ -98,6 +117,9 @@ func (c *Xray) AddUsers(p *vCore.AddUsersParams) (added int, err error) {
 	defer c.users.mapLock.Unlock()
 	for i := range p.Users {
 		c.users.uidMap[format.UserTag(p.Tag, p.Users[i].Uuid)] = p.Users[i].Id
+	}
+	if p.NodeInfo.Type == "socks" {
+		return c.addSocksUsers(p.Tag, p.Users)
 	}
 	var users []*protocol.User
 	switch p.NodeInfo.Type {

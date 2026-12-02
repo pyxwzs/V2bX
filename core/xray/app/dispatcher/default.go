@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/InazumaV/V2bX/common/counter"
+	"github.com/InazumaV/V2bX/common/format"
 	"github.com/InazumaV/V2bX/common/rate"
 	"github.com/InazumaV/V2bX/limiter"
 
@@ -34,6 +35,14 @@ import (
 )
 
 var errSniffingTimeout = errors.New("timeout on sniffing")
+
+// normalizeUserEmail maps SOCKS/HTTP auth usernames (raw uuid) to V2bX's tag|uuid key.
+func normalizeUserEmail(tag, email string) string {
+	if email == "" || tag == "" || strings.Contains(email, "|") {
+		return email
+	}
+	return format.UserTag(tag, email)
+}
 
 type cachedReader struct {
 	sync.Mutex
@@ -167,6 +176,9 @@ func (d *DefaultDispatcher) getLink(ctx context.Context, network net.Network) (*
 	var user *protocol.MemoryUser
 	if sessionInbound != nil {
 		user = sessionInbound.User
+		if user != nil {
+			user.Email = normalizeUserEmail(sessionInbound.Tag, user.Email)
+		}
 	}
 
 	var limit *limiter.Limiter
@@ -365,6 +377,9 @@ func (d *DefaultDispatcher) DispatchLink(ctx context.Context, destination net.De
 	var user *protocol.MemoryUser
 	if sessionInbound != nil {
 		user = sessionInbound.User
+		if user != nil {
+			user.Email = normalizeUserEmail(sessionInbound.Tag, user.Email)
+		}
 	}
 
 	var limit *limiter.Limiter

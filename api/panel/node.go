@@ -36,6 +36,7 @@ type NodeInfo struct {
 	AnyTls      *AnyTlsNode
 	Hysteria    *HysteriaNode
 	Hysteria2   *Hysteria2Node
+	Socks       *CommonNode
 	Common      *CommonNode
 }
 
@@ -262,6 +263,15 @@ func (c *Client) GetNodeInfo() (node *NodeInfo, err error) {
 		cm = &rsp.CommonNode
 		node.Hysteria2 = rsp
 		node.Security = Tls
+	case "socks":
+		rsp := &CommonNode{}
+		err = json.Unmarshal(r.Body(), rsp)
+		if err != nil {
+			return nil, fmt.Errorf("decode socks params error: %s", err)
+		}
+		cm = rsp
+		node.Socks = rsp
+		node.Security = None
 	}
 
 	// parse rules and dns
