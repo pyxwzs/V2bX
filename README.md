@@ -45,16 +45,13 @@ A V2board node server based on multi core, modified from XrayR.
 
 ## 软件安装
 
-### 一键安装（本仓库）
+### 一键安装
 
 ```bash
 bash <(curl -fsSL https://raw.githubusercontent.com/pyxwzs/V2bX/dev_new/script/install.sh)
 ```
 
-> 安装脚本会从 [GitHub Releases](https://github.com/pyxwzs/V2bX/releases) 下载对应架构的 `V2bX-linux-*.zip`。  
-> 请先推送代码并创建 Release（触发 CI 上传二进制）后再执行安装。
-
-管理命令安装后可用：`V2bX start|stop|restart|status|log|generate|update|uninstall`
+> 交互逻辑沿用原版 V2bX-script，仅下载源改为本仓库 Releases。
 
 ### 手动安装
 
